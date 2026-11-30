@@ -20,6 +20,11 @@ export default defineConfig({
           type: "asset", fileName: "extension-privacy.html",
           source: readFileSync(new URL("../public/extension-privacy.html", import.meta.url)),
         });
+        // The toolbar and store icons, made from the web app's own icon (public/icons/icon-512.png).
+        for (const size of [16, 32, 48, 128]) {
+          const fileName = `icons/icon-${size}.png`;
+          this.emitFile({ type: "asset", fileName, source: readFileSync(`${root}${fileName}`) });
+        }
       },
     },
   ],

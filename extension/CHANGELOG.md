@@ -1,5 +1,19 @@
 # Extension changelog
 
+## 0.1.0
+
+### Store version (2026-11-29 23:52:57 EST)
+
+- The manifest moves from the 0.0.1 typed draft to 0.1.0, the first version for the Chrome Web Store. A store version must carry both on-device controls (`only_on_device` and `LanguageModel`) besides the verdict, and the package check now applies that rule to the real build. The check test's fixture carries all three controls, and the store-version test removes the two on-device ones to see it fail. Source: Chrome Web Store upload prep. Verified: ext:build and ext:check pass on the real build; the full suite passes.
+
+### Store summary (2026-11-29 23:57:40 EST)
+
+- The manifest now has a description, which the Chrome Web Store shows as the listing summary (109 characters). The package check now fails when the description is missing or longer than 132 characters. Source: Chrome Web Store upload prep. Verified: the new test failed with the old checker and passes; ext:build and ext:check pass.
+
+### Icon checks hold (2026-11-30 00:06:58 EST)
+
+- The package check now reads each icon named under a size key and fails unless it is a PNG of that size, so a text file or a 48 px image named as the 128 px icon no longer passes. It accepts a single-path toolbar icon, which Chrome allows, instead of reading the path letter by letter. New tests name a path in only one icon list each, so dropping either list from the check fails a test. Source: second-model review of this change. Verified: the two new tests failed with the previous checker and pass; ext:build and ext:check pass.
+
 ## 0.0.1
 
 ### Task 1 - Lane setup (2026-11-18 16:05:21 EST)
@@ -79,3 +93,7 @@
 ### Follow-up - Cloud checks stay on after a reopen (2026-11-21 05:35:38 EST)
 
 - The side panel opens the cloud check again when it reopens with cloud checks already allowed (the stored choice it opened with), once, and says "Cloud checks are on in this panel." when the bridge is ready; it still sends nothing until Read in the cloud is pressed, and a stored Not now stays off. Source: review of #121. Verified: new panel tests (a stored Allow opens it and says on; a stored Not now stays off; an Allow in the panel opens it only once) failed first and pass; ext:build, ext:check and the full suite pass.
+
+### Store icons (2026-11-29 23:51:13 EST)
+
+- The package now carries 16, 32, 48 and 128 px icons, resized from the web app's own `public/icons/icon-512.png`, and the manifest names them for the toolbar and the Chrome Web Store. The package check now fails when the manifest has no 128 px icon or names an icon the zip lacks. Source: Chrome Web Store upload prep. Verified: the new check test failed with the old checker (1 failed) and passes with the new one; ext:build and ext:check pass (11 files, 377,848 bytes).
