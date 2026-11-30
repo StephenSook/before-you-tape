@@ -6,6 +6,8 @@ All notable changes to this project are listed here.
 
 ### Added
 
+- The public hygiene guard passes the event's own hashtag, #BuildHybridAI, so the README can name the event. The same word without the "#" (as a folder or a path) still fails. Source: CI on the README change failed the guard. Verified: a new test failed with the old guard and passes; the guard in public mode reports 0 messages on 818 files; lint, typecheck, tone and the model guard pass.
+
 - README.md says, under the tagline, that Before You Tape was built for #BuildHybridAI 2026. Before, the README never named the event. Source: review. Verified: README.md has the line once; tone and hygiene pass.
 
 - The live probe retires after 2026-12-22 instead of 2026-12-17, so the site stays watched through the winners' announcement on 2026-12-21: `PROBE_RETIRES_AFTER` in `scripts/probe-live.ts` (which also sets the end of the window in which a model's shutdown date fails the probe), the retirement note at the top of `.github/workflows/probe-live.yml`, and the date gate of its `read` job, which still makes at most one real read a UTC day. The CI App Check debug token that read uses is now to be revoked by 2026-12-23, after the read retires, in the `ci.yml` comment and `docs/secrets-ledger.md`; the name registered in App Check still says 2026-12-17. Source: review (the probe stopped before the winners' announcement). Verified: two new probe tests (retired only from 2026-12-23; a shutdown dated December 20 or 22 fails, December 23 passes) failed with 2026-12-17 and pass now; lint, typecheck, the full unit suite.

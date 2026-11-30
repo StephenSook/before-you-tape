@@ -59,6 +59,14 @@ describe("findPrivateTerms", () => {
     ].join("\n");
     expect(findPrivateTerms([...clean, file("NOTICE", text)])).toEqual([]);
   });
+
+  it("passes the event's own hashtag, and still finds the same word as a folder, a path or a plain word", () => {
+    const tag = j("Build", "Hybrid", "AI");
+    expect(findPrivateTerms([file("README.md", `Built for #${tag} 2026.`)])).toEqual([]);
+    for (const bad of [`in ~/dev/${tag}`, `see ${tag}/notes.md`, `the ${tag} folder`]) {
+      expect(findPrivateTerms([file("docs/x.md", bad)]).length, bad).toBe(1);
+    }
+  });
 });
 
 describe("hygieneVerdict", () => {
