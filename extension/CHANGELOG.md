@@ -1,5 +1,11 @@
 # Extension changelog
 
+## 0.1.1
+
+### Store resubmission (2026-11-30 01:02:54 EST)
+
+- Version 0.1.1 is the package resubmitted to the Chrome Web Store after the 0.1.0 rejection, with sidePanel and storage as its only permissions. Source: Chrome Web Store rejection notice. Verified: ext:build and ext:check pass; the full suite passes.
+
 ## 0.1.0
 
 ### Store version (2026-11-29 23:52:57 EST)
