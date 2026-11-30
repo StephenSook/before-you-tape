@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 import { bundledEdition } from "../edition";
 import { openBridge } from "../bridgeClient";
 import { typedRead } from "../check";
-import { onToolbarClick } from "../tabInfo";
+import { onToolbarClick } from "../toolbar";
 import { Panel } from "./Panel";
 import { canRead, canUseCloud, initial, reduce } from "./state";
 
@@ -15,7 +15,6 @@ function props() {
     saveAgreement: vi.fn(async () => {}),
     saveCloudConsent: vi.fn(async () => {}),
     clearStorage: vi.fn(async () => {}),
-    loadTab: vi.fn(() => () => {}),
     fetchEdition: vi.fn(async () => ({ edition: bundledEdition, from: "live" as const, notice: null })),
   };
 }
@@ -27,7 +26,7 @@ it("reads nothing before the sender agrees", () => {
   expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "./extension-privacy.html");
 });
 
-it("does not load the tab title or the rule file before the sender agrees", async () => {
+it("does not load the rule file before the sender agrees", async () => {
   const panelProps = props();
   const user = userEvent.setup();
   let resolveAgreement!: () => void;
@@ -36,24 +35,20 @@ it("does not load the tab title or the rule file before the sender agrees", asyn
   render(<Panel {...panelProps} />);
   await user.click(screen.getByRole("button", { name: "OK, start" }));
   expect(panelProps.saveAgreement).toHaveBeenCalledOnce();
-  expect(panelProps.loadTab).not.toHaveBeenCalled();
   expect(panelProps.fetchEdition).not.toHaveBeenCalled();
   resolveAgreement();
-  await waitFor(() => expect(panelProps.loadTab).toHaveBeenCalledOnce());
-  expect(panelProps.fetchEdition).toHaveBeenCalledOnce();
+  await waitFor(() => expect(panelProps.fetchEdition).toHaveBeenCalledOnce());
   expect(screen.getByLabelText("What is it?")).toBeVisible();
 });
 
-it("the toolbar opens without reading title or link before consent", async () => {
+it("the toolbar opens the panel and never reads the tab's title or link", () => {
   const readTitle = vi.fn(() => "Private title");
   const readUrl = vi.fn(() => "https://shop.example/p/1");
-  const api = { open: vi.fn(async () => {}), setSession: vi.fn(async () => {}), canCapture: vi.fn(async () => false) };
-  onToolbarClick({ id: 1, get title() { return readTitle(); }, get url() { return readUrl(); } }, api, 1);
-  expect(api.open).toHaveBeenCalledOnce();
-  await waitFor(() => expect(api.canCapture).toHaveBeenCalledOnce());
+  const api = { open: vi.fn(async () => {}) };
+  onToolbarClick({ id: 1, get title() { return readTitle(); }, get url() { return readUrl(); } } as { id: number }, api);
+  expect(api.open).toHaveBeenCalledWith({ tabId: 1 });
   expect(readTitle).not.toHaveBeenCalled();
   expect(readUrl).not.toHaveBeenCalled();
-  expect(api.setSession).not.toHaveBeenCalled();
 });
 
 it("treats unanswered cloud consent as no", () => {

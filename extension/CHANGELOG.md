@@ -18,6 +18,10 @@
 
 - The Chrome Web Store assigned the item ID `afklchepbfmniiejifmecmokekbmmccd` at the first upload of 0.1.0. The hosting policy for `/ext-bridge.html` now names `chrome-extension://afklchepbfmniiejifmecmokekbmmccd` as its only allowed parent instead of `'none'`, and the bridge's message handler reads the same header, so it answers that origin and no other. The README sentence about the closed bridge and the S-EXT-2 status now say this. Source: Chrome Web Store upload. Verified: the updated build test failed against the old policy and passes; it also checks the handler's parsed parent list. The cloud path itself is NOT RUN: it needs the extension installed from the store.
 
+### No activeTab: the toolbar only opens the panel (2026-11-30 01:02:12 EST)
+
+- The Chrome Web Store rejected 0.1.0 (violation "Purple Potassium") for requesting activeTab without using it: the panel read the clicked tab's title and link from the tab object, which its automated check cannot see. The extension now asks for sidePanel and storage only. The toolbar button opens the panel and reads nothing from the tab, and the "From the tab you clicked" line and its Use it button are gone, with the session storage they used. The first-run notice, the packaged and hosted privacy page and the S-EXT-1 steps no longer mention a tab's title or link. Source: Chrome Web Store rejection notice. Verified: new tests show a toolbar click opens the panel without reading the tab's title or link and stores nothing, and the package check now refuses activeTab; the full suite, ext:build and ext:check pass.
+
 ## 0.0.1
 
 ### Task 1 - Lane setup (2026-11-18 16:05:21 EST)

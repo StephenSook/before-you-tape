@@ -44,8 +44,9 @@ it("fails on a reCAPTCHA URL in the zip", () => {
 it("fails on an unused permission", () => {
   const dir = fixture();
   writeFileSync(join(dir, "background.js"), "chrome.sidePanel.open({});");
-  expect(checkPackage(dir, limits).messages.join(" ")).toMatch(/activeTab/);
+  expect(checkPackage(dir, limits).messages.join(" ")).toMatch(/action\.onClicked/);
   expect(checkPackage(fixture({ permissions: [...sourceManifest.permissions, "tabs"] }), limits).ok).toBe(false);
+  expect(checkPackage(fixture({ permissions: [...sourceManifest.permissions, "activeTab"] }), limits).ok).toBe(false);
 });
 
 it("fails when the manifest carries a key", () => {

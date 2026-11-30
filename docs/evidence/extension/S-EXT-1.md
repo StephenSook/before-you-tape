@@ -9,4 +9,4 @@ Load the unpacked panel in a fresh stock Chrome profile and in a profile with th
 3. Remove the browser model API in a separate spike build. Confirm the guard blocks the SDK call. Run the SDK-only fallback control against the reserved invalid host and inspect the network log.
 4. In a profile where the model can be downloaded, click Get this laptop ready and record if the download finishes and how long it takes.
 5. Check that the panel can read the public rule edition under the three existing permissions. Record the hosted response headers.
-6. Click the toolbar on an HTTPS page and on the Chrome extensions page. Record whether the panel opens and which title and link the browser supplies.
+6. Click the toolbar on an HTTPS page and on the Chrome extensions page. Record whether the panel opens.

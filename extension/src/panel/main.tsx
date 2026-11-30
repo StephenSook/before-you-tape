@@ -8,12 +8,12 @@ import { openBridge } from "../bridgeClient";
 import { initPanelFirebase } from "../firebaseLite";
 import type { DeviceProductReader } from "./ProductText";
 import { createRoot } from "react-dom/client";
-import { extensionChrome, tabStorageKey, type TabInfo } from "../tabInfo";
+import { extensionChrome } from "../toolbar";
 import { bundledEdition, EDITION_URL, fetchCurrentEdition, loadEdition } from "../edition";
 import { Panel, type PanelProps } from "./Panel";
 import "./panel.css";
 
-const { storage, windows } = extensionChrome();
+const { storage } = extensionChrome();
 const root = createRoot(document.getElementById("root")!);
 
 const languageModel = () => (globalThis as { LanguageModel?: unknown }).LanguageModel;
@@ -29,30 +29,6 @@ const device: DeviceProductReader = {
 
 const bridgeUrl = new URL(BRIDGE_PATH, EDITION_URL).href;
 const connectCloud: PanelProps["connectCloud"] = (signal) => openBridge(document, bridgeUrl, 6000, signal);
-
-const loadTab: PanelProps["loadTab"] = (onTab) => {
-  let active = true;
-  let changed = false;
-  let key: string | undefined;
-  const update = (changes: Record<string, { newValue?: unknown }>, area: string) => {
-    if (area !== "session" || key === undefined) return;
-    const change = changes[key];
-    if (!change) return;
-    changed = true;
-    onTab((change.newValue as TabInfo | null | undefined) ?? null);
-  };
-  void windows.getCurrent().then(async ({ id }) => {
-    if (!active || id === undefined) return;
-    key = tabStorageKey(id);
-    storage.onChanged.addListener(update);
-    const cache = await storage.session.get([key]);
-    if (active && !changed) onTab((cache[key] as TabInfo | null | undefined) ?? null);
-  }).catch(() => {});
-  return () => {
-    active = false;
-    storage.onChanged.removeListener(update);
-  };
-};
 
 const fetchEdition: PanelProps["fetchEdition"] = async (signal) => {
   const cache = await storage.local.get(["ruleEdition"]).catch((): Record<string, unknown> => ({}));
@@ -75,11 +51,7 @@ void storage.local.get(["agreed", "cloudConsent"]).catch((): Record<string, unkn
       cloudConsent={typeof cloudConsent === "boolean" ? cloudConsent : null}
       saveAgreement={() => storage.local.set({ agreed: true })}
       saveCloudConsent={(allowed) => storage.local.set({ cloudConsent: allowed })}
-      clearStorage={async () => {
-        await storage.local.clear();
-        await storage.session.clear();
-      }}
-      loadTab={loadTab}
+      clearStorage={() => storage.local.clear()}
       fetchEdition={fetchEdition}
     />,
   );
