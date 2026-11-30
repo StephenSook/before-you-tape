@@ -72,9 +72,13 @@ export function checkPackage(dir: string, { minFiles, maxBytes }: typeof package
     checkIcons(manifest as Record<string, unknown>, dir, new Set(files), messages);
     const code = files.filter((file) => file.endsWith(".js")).map((file) => contents.get(file)).join("\n");
     const worker = contents.get("background.js") ?? "";
-    if (!/\.action\s*\.\s*onClicked\b/.test(worker)) messages.push("The worker does not open the panel from action.onClicked.");
-    if (!/\.sidePanel\s*\.\s*open\b/.test(worker)) messages.push("The worker does not use sidePanel.");
-    if (!/\bstorage\b/.test(code)) messages.push("The bundle does not use storage.");
+    // The Chrome Web Store's automated check counts literal chrome.* calls. It rejected 0.1.0 (activeTab) and
+    // 0.1.1 (storage) when the API was used only through a renamed object, so each permission needs one such call.
+    if (!/\bchrome\.action\.onClicked\.addListener\b/.test(worker)) {
+      messages.push("The worker does not call chrome.action.onClicked.addListener.");
+    }
+    if (!/\bchrome\.sidePanel\.open\b/.test(worker)) messages.push("The worker does not call chrome.sidePanel.open.");
+    if (!/\bchrome\.storage\.local\.(?:get|set)\b/.test(code)) messages.push("The bundle does not call chrome.storage.local.");
 
     // The typed draft predates Task 6. Store versions must show the two actual on-device controls.
     const controls = version === draftVersion ? ["Take it out"] : ["Take it out", "only_on_device", "LanguageModel"];

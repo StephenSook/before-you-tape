@@ -2,6 +2,8 @@
 
 Hold each gift up to your camera and see what the post office won't take, before you tape the box.
 
+Built for #BuildHybridAI 2026.
+
 **Live:** https://before-you-tape-2026.web.app
 
 **Demo video:** https://www.youtube.com/watch?v=7X9DXs0Bwrg

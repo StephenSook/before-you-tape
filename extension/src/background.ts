@@ -1,7 +1,7 @@
-import { extensionChrome, onToolbarClick } from "./toolbar";
+import { onToolbarClick, type ExtensionChrome } from "./toolbar";
 
-const api = extensionChrome();
+declare const chrome: ExtensionChrome;
 
-api.action.onClicked.addListener((tab) => {
-  onToolbarClick(tab, { open: (options) => api.sidePanel.open(options) });
+chrome.action.onClicked.addListener((tab) => {
+  onToolbarClick(tab, { open: (options) => chrome.sidePanel.open(options) });
 });

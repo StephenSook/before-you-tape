@@ -8,12 +8,12 @@ import { openBridge } from "../bridgeClient";
 import { initPanelFirebase } from "../firebaseLite";
 import type { DeviceProductReader } from "./ProductText";
 import { createRoot } from "react-dom/client";
-import { extensionChrome } from "../toolbar";
+import type { ExtensionChrome } from "../toolbar";
 import { bundledEdition, EDITION_URL, fetchCurrentEdition, loadEdition } from "../edition";
 import { Panel, type PanelProps } from "./Panel";
 import "./panel.css";
 
-const { storage } = extensionChrome();
+declare const chrome: ExtensionChrome;
 const root = createRoot(document.getElementById("root")!);
 
 const languageModel = () => (globalThis as { LanguageModel?: unknown }).LanguageModel;
@@ -31,27 +31,27 @@ const bridgeUrl = new URL(BRIDGE_PATH, EDITION_URL).href;
 const connectCloud: PanelProps["connectCloud"] = (signal) => openBridge(document, bridgeUrl, 6000, signal);
 
 const fetchEdition: PanelProps["fetchEdition"] = async (signal) => {
-  const cache = await storage.local.get(["ruleEdition"]).catch((): Record<string, unknown> => ({}));
+  const cache = await chrome.storage.local.get(["ruleEdition"]).catch((): Record<string, unknown> => ({}));
   const loaded = await loadEdition({
     bundled: bundledEdition, cached: cache.ruleEdition ?? null,
     fetchJson: () => fetchCurrentEdition(signal),
   });
   if (!signal.aborted && loaded.from === "live") {
-    await storage.local.set({ ruleEdition: loaded.edition }).catch(() => {});
+    await chrome.storage.local.set({ ruleEdition: loaded.edition }).catch(() => {});
   }
   return loaded;
 };
 
-void storage.local.get(["agreed", "cloudConsent"]).catch((): Record<string, unknown> => ({})).then(({ agreed, cloudConsent }) => {
+void chrome.storage.local.get(["agreed", "cloudConsent"]).catch((): Record<string, unknown> => ({})).then(({ agreed, cloudConsent }) => {
   root.render(
     <Panel
       agreed={agreed === true}
       device={device}
       connectCloud={connectCloud}
       cloudConsent={typeof cloudConsent === "boolean" ? cloudConsent : null}
-      saveAgreement={() => storage.local.set({ agreed: true })}
-      saveCloudConsent={(allowed) => storage.local.set({ cloudConsent: allowed })}
-      clearStorage={() => storage.local.clear()}
+      saveAgreement={() => chrome.storage.local.set({ agreed: true })}
+      saveCloudConsent={(allowed) => chrome.storage.local.set({ cloudConsent: allowed })}
+      clearStorage={() => chrome.storage.local.clear()}
       fetchEdition={fetchEdition}
     />,
   );

@@ -14,14 +14,12 @@ interface StorageArea {
   clear(): Promise<void>;
 }
 
-interface ExtensionChrome {
+// Callers declare `chrome` with this type and call it directly. The Chrome Web Store's permission check counts
+// literal chrome.* calls, and a call through a renamed object reads to it as an unused permission.
+export interface ExtensionChrome {
   action: { onClicked: { addListener(listener: (tab: ToolbarTab) => void): void } };
   sidePanel: ToolbarApi;
   storage: { local: StorageArea };
-}
-
-export function extensionChrome(): ExtensionChrome {
-  return (globalThis as typeof globalThis & { chrome: ExtensionChrome }).chrome;
 }
 
 // Opens the panel before any await, so the click is still the user's gesture.

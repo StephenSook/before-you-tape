@@ -38,6 +38,8 @@ const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 const isPrivate = (w: string) => PRIVATE_WORDS.has(sha(w)) || (w.length > 3 && w.endsWith("s") && PRIVATE_WORDS.has(sha(w.slice(0, -1))));
 // The author's own surname is fine after the given name, as in the copyright line.
 const AUTHOR_GIVEN = "stephen";
+// The event's own hashtag is public. Its word is also a private folder name, so it passes only right after "#".
+const PUBLIC_HASHTAGS = new Set(["2c418fc8d1f44da53b8617acd76ae9b81ff81c236e4d4706d20725175e735970"]);
 
 export function findPrivateTerms(files: TextFile[]): string[] {
   const out: string[] = [];
@@ -51,7 +53,8 @@ export function findPrivateTerms(files: TextFile[]): string[] {
       const word = m[0].toLowerCase();
       const between = prev ? f.text.slice(prev.end, m.index) : "";
       const afterAuthor = prev?.word === AUTHOR_GIVEN && /^[ \t]+$/.test(between);
-      if (isPrivate(word) && !afterAuthor) at(m.index, "a private word");
+      const hashtag = f.text[m.index - 1] === "#" && PUBLIC_HASHTAGS.has(sha(word));
+      if (isPrivate(word) && !afterAuthor && !hashtag) at(m.index, "a private word");
       else if (prev && ["/", "-", " "].includes(between) && isPrivate(`${prev.word}${between}${word}`)) {
         at(m.index, between === "/" ? "a private path" : "a private phrase");
       }

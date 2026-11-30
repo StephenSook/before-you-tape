@@ -1,11 +1,21 @@
 # Extension changelog
 
+## 0.1.2
+
+### Store resubmission (2026-11-30 14:28:49 EST)
+
+- Version 0.1.2 is the package for the Chrome Web Store after the 0.1.1 rejection, with sidePanel and storage as its only permissions and a literal chrome.* call for each. Source: Chrome Web Store rejection notice. Verified: ext:build and ext:check pass; the full suite passes.
+
 ## 0.1.1
 
 ### Store resubmission (2026-11-30 01:02:54 EST)
 
 - Version 0.1.1 is the package resubmitted to the Chrome Web Store after the 0.1.0 rejection, with sidePanel and storage as its only permissions. Source: Chrome Web Store rejection notice. Verified: ext:build and ext:check pass; the full suite passes.
 - Fix-forward (2026-11-30 01:04:22 EST): the store-version check test had pinned the version 0.1.0, so the bump to 0.1.1 failed it. It now uses the source manifest's version and asserts that version is not the 0.0.1 draft. Verified: the full suite passes (1,343 tests).
+
+### Literal chrome calls for every permission (2026-11-30 14:28:33 EST)
+
+- The Chrome Web Store rejected 0.1.1 (violation "Purple Potassium") for requesting storage without using it. The panel did use it, for the first-run agreement, the cloud consent and the cached rule edition, but it reached chrome.storage through a destructured object, so the minified bundle had no chrome.storage call for the store's automated check to find. The panel now calls chrome.storage.local directly, and the worker calls chrome.action.onClicked.addListener and chrome.sidePanel.open directly. The package check now requires those literal calls; before, it accepted any word "storage", which the Firebase package names in the bundle already matched. Source: Chrome Web Store rejection notice. Verified: the new package check test failed against the old check and passes; the built bundle has chrome.storage.local get, set and clear, chrome.action.onClicked.addListener and chrome.sidePanel.open; ext:build, ext:check, lint, typecheck, the full suite (1,344 tests), build, tone, guard and hygiene pass.
 
 ## 0.1.0
 

@@ -49,6 +49,20 @@ it("fails on an unused permission", () => {
   expect(checkPackage(fixture({ permissions: [...sourceManifest.permissions, "activeTab"] }), limits).ok).toBe(false);
 });
 
+it("fails when a permission's API is reached only through a renamed object", () => {
+  // The store rejected 0.1.1 for storage: the bundle reached chrome.storage through a destructured object,
+  // so its automated check found no call. Each permission needs a literal chrome.* call in the package.
+  const panel = fixture();
+  writeFileSync(join(panel, "sidepanel.js"),
+    'var{storage:s}=globalThis.chrome;s.local.get([]); document.title = "Take it out"; const mode = "only_on_device"; globalThis.LanguageModel;');
+  expect(checkPackage(panel, limits).messages.join(" ")).toMatch(/chrome\.storage\.local/);
+  const worker = fixture();
+  writeFileSync(join(worker, "background.js"), "var n=globalThis.chrome;n.action.onClicked.addListener(()=>n.sidePanel.open({}));");
+  const messages = checkPackage(worker, limits).messages.join(" ");
+  expect(messages).toMatch(/chrome\.action\.onClicked/);
+  expect(messages).toMatch(/chrome\.sidePanel\.open/);
+});
+
 it("fails when the manifest carries a key", () => {
   expect(checkPackage(fixture({ key: "abc" }), limits).messages.join(" ")).toMatch(/manifest.*key/i);
 });
