@@ -1,5 +1,11 @@
 # Extension changelog
 
+## 0.1.2
+
+### Store resubmission (2026-11-30 14:28:49 EST)
+
+- Version 0.1.2 is the package for the Chrome Web Store after the 0.1.1 rejection, with sidePanel and storage as its only permissions and a literal chrome.* call for each. Source: Chrome Web Store rejection notice. Verified: ext:build and ext:check pass; the full suite passes.
+
 ## 0.1.1
 
 ### Store resubmission (2026-11-30 01:02:54 EST)
