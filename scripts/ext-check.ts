@@ -69,6 +69,7 @@ export function checkPackage(dir: string, { minFiles, maxBytes }: typeof package
       return { ok: false, messages };
     }
     const version = inspectManifest(manifest as Record<string, unknown>, contents, messages);
+    checkIcons(manifest as Record<string, unknown>, dir, new Set(files), messages);
     const code = files.filter((file) => file.endsWith(".js")).map((file) => contents.get(file)).join("\n");
     const worker = contents.get("background.js") ?? "";
     if (!/\.action\s*\.\s*onClicked\b/.test(worker)) messages.push("The worker does not use activeTab through action.onClicked.");
@@ -110,14 +111,39 @@ function inspectManifest(manifest: Record<string, unknown>, files: Map<string, s
   if (typeof manifest.description !== "string" || manifest.description.trim() === "" || manifest.description.length > 132) {
     messages.push("Expected a manifest description of 1 to 132 characters.");
   }
-  // The Chrome Web Store needs a 128 px icon, and every icon the manifest names must be in the zip.
-  const icons = manifest.icons as Record<string, unknown> | undefined;
-  const actionIcons = (manifest.action as { default_icon?: Record<string, unknown> } | undefined)?.default_icon;
-  if (typeof icons?.["128"] !== "string") messages.push("Expected a 128 px icon in the manifest.");
-  for (const path of [...Object.values(icons ?? {}), ...Object.values(actionIcons ?? {})]) {
-    if (typeof path !== "string" || !files.has(path)) messages.push(`Missing icon: ${String(path)}.`);
-  }
   return manifest.version;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+// The Chrome Web Store needs a 128 px icon. Every icon the manifest names must be in the zip, and an icon named
+// under a size key must be a PNG of that size. action.default_icon may also be a single path.
+function checkIcons(manifest: Record<string, unknown>, dir: string, files: Set<string>, messages: string[]): void {
+  const icons = manifest.icons;
+  const actionIcon = isRecord(manifest.action) ? manifest.action.default_icon : undefined;
+  if (!isRecord(icons) || typeof icons["128"] !== "string") messages.push("Expected a 128 px icon in the manifest.");
+  const named: [string | null, unknown][] = [
+    ...(isRecord(icons) ? Object.entries(icons) : []),
+    ...(typeof actionIcon === "string" ? [[null, actionIcon] as [null, unknown]] : isRecord(actionIcon) ? Object.entries(actionIcon) : []),
+  ];
+  for (const [size, path] of named) {
+    if (typeof path !== "string" || !files.has(path)) {
+      messages.push(`Missing icon: ${String(path)}.`);
+      continue;
+    }
+    if (size !== null && !isPngOfSize(readFileSync(join(dir, path)), Number(size))) {
+      messages.push(`${path} is not a ${size} x ${size} PNG.`);
+    }
+  }
+}
+
+const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+function isPngOfSize(bytes: Buffer, size: number): boolean {
+  return bytes.length >= 24 && bytes.subarray(0, 8).equals(pngSignature) && bytes.toString("latin1", 12, 16) === "IHDR"
+    && bytes.readUInt32BE(16) === size && bytes.readUInt32BE(20) === size;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

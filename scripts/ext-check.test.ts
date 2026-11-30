@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
@@ -26,7 +26,7 @@ function fixture(changes: Record<string, unknown> = {}): string {
     'chrome.storage.local.get([]); document.title = "Take it out"; const mode = "only_on_device"; globalThis.LanguageModel;');
   writeFileSync(join(dir, "extension-privacy.html"), "<h1>Privacy</h1>");
   mkdirSync(join(dir, "icons"));
-  for (const size of [16, 32, 48, 128]) writeFileSync(join(dir, `icons/icon-${size}.png`), "png");
+  for (const size of [16, 32, 48, 128]) copyFileSync(`extension/icons/icon-${size}.png`, join(dir, `icons/icon-${size}.png`));
   return dir;
 }
 
@@ -61,6 +61,24 @@ it("fails when an icon the manifest names is missing, or there is no 128 px icon
   const bare = fixture();
   writeFileSync(join(bare, "manifest.json"), JSON.stringify(noIcons));
   expect(checkPackage(bare, limits).messages.join(" ")).toContain("Expected a 128 px icon in the manifest.");
+});
+
+it("reads both icon lists, and accepts a single-path toolbar icon", () => {
+  const top = fixture({ icons: { ...sourceManifest.icons, 48: "icons/top-only.png" } });
+  expect(checkPackage(top, limits).messages).toContain("Missing icon: icons/top-only.png.");
+  const action = fixture({ action: { ...sourceManifest.action, default_icon: { 16: "icons/toolbar-only.png" } } });
+  expect(checkPackage(action, limits).messages).toContain("Missing icon: icons/toolbar-only.png.");
+  const single = fixture({ action: { ...sourceManifest.action, default_icon: "icons/icon-16.png" } });
+  expect(checkPackage(single, limits)).toEqual({ ok: true, messages: [] });
+});
+
+it("fails when an icon is not a PNG of its named size", () => {
+  const text = fixture();
+  writeFileSync(join(text, "icons/icon-128.png"), "png");
+  expect(checkPackage(text, limits).messages).toContain("icons/icon-128.png is not a 128 x 128 PNG.");
+  const wrongSize = fixture();
+  copyFileSync("extension/icons/icon-48.png", join(wrongSize, "icons/icon-128.png"));
+  expect(checkPackage(wrongSize, limits).messages).toContain("icons/icon-128.png is not a 128 x 128 PNG.");
 });
 
 it("fails without a store summary, or with one over 132 characters", () => {

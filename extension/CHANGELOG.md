@@ -10,6 +10,10 @@
 
 - The manifest now has a description, which the Chrome Web Store shows as the listing summary (109 characters). The package check now fails when the description is missing or longer than 132 characters. Source: Chrome Web Store upload prep. Verified: the new test failed with the old checker and passes; ext:build and ext:check pass.
 
+### Icon checks hold (2026-11-30 00:06:58 EST)
+
+- The package check now reads each icon named under a size key and fails unless it is a PNG of that size, so a text file or a 48 px image named as the 128 px icon no longer passes. It accepts a single-path toolbar icon, which Chrome allows, instead of reading the path letter by letter. New tests name a path in only one icon list each, so dropping either list from the check fails a test. Source: second-model review of this change. Verified: the two new tests failed with the previous checker and pass; ext:build and ext:check pass.
+
 ## 0.0.1
 
 ### Task 1 - Lane setup (2026-11-18 16:05:21 EST)
