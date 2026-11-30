@@ -63,6 +63,17 @@ it("fails when an icon the manifest names is missing, or there is no 128 px icon
   expect(checkPackage(bare, limits).messages.join(" ")).toContain("Expected a 128 px icon in the manifest.");
 });
 
+it("fails without a store summary, or with one over 132 characters", () => {
+  const message = "Expected a manifest description of 1 to 132 characters.";
+  expect(checkPackage(fixture(), limits).messages).not.toContain(message);
+  expect(checkPackage(fixture({ description: "x".repeat(133) }), limits).messages).toContain(message);
+  const noSummary: Record<string, unknown> = { ...sourceManifest };
+  delete noSummary.description;
+  const bare = fixture();
+  writeFileSync(join(bare, "manifest.json"), JSON.stringify(noSummary));
+  expect(checkPackage(bare, limits).messages).toContain(message);
+});
+
 it("fails on an empty or tiny package", () => {
   expect(checkPackage(scratch(), limits).messages.join(" ")).toMatch(/expected at least/);
 });

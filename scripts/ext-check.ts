@@ -106,6 +106,10 @@ function inspectManifest(manifest: Record<string, unknown>, files: Map<string, s
   if (panel?.default_path !== "sidepanel.html" || !files.has("sidepanel.html") || !files.has("extension-privacy.html")) {
     messages.push("Expected the manifest's side panel and the packaged privacy page.");
   }
+  // The Chrome Web Store shows the description as the listing summary, at most 132 characters.
+  if (typeof manifest.description !== "string" || manifest.description.trim() === "" || manifest.description.length > 132) {
+    messages.push("Expected a manifest description of 1 to 132 characters.");
+  }
   // The Chrome Web Store needs a 128 px icon, and every icon the manifest names must be in the zip.
   const icons = manifest.icons as Record<string, unknown> | undefined;
   const actionIcons = (manifest.action as { default_icon?: Record<string, unknown> } | undefined)?.default_icon;
