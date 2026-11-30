@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { build } from "vite";
 import { expect, it } from "vitest";
+import { bridgeParentsFromPolicy } from "../../src/bridge/protocol";
 
 it("the web build emits edition.json equal to rules/edition.json", async () => {
   const results = await build({ configFile: "vite.config.ts", logLevel: "silent", build: { write: false } });
@@ -16,13 +17,19 @@ it("the web build emits edition.json equal to rules/edition.json", async () => {
   }
 });
 
-it("builds a hosted bridge entry with a fail-closed embedding policy", async () => {
+// The Chrome Web Store item's ID, assigned at its first upload on 2026-11-30.
+const storeExtension = "chrome-extension://afklchepbfmniiejifmecmokekbmmccd";
+
+it("builds a hosted bridge entry that only the store extension may embed", async () => {
   const results = await build({ configFile: "vite.config.ts", logLevel: "silent", build: { write: false } });
   if (Array.isArray(results) || !("output" in results)) throw new Error("No web build output.");
   expect(results.output.find((entry) => entry.fileName === "ext-bridge.html")).toMatchObject({ type: "asset" });
   const config = JSON.parse(readFileSync("firebase.json", "utf8"));
   const route = config.hosting.headers.find((entry: { source?: string }) => entry.source === "/ext-bridge.html");
-  expect(route?.headers).toContainEqual({ key: "Content-Security-Policy", value: "frame-ancestors 'none'" });
+  const policy = `frame-ancestors ${storeExtension}`;
+  expect(route?.headers).toContainEqual({ key: "Content-Security-Policy", value: policy });
+  // The bridge's message handler reads the same header, so it answers that one parent and no other.
+  expect(bridgeParentsFromPolicy(policy)).toEqual([storeExtension]);
 });
 
 // These builds only inspect the bundle, so they must leave every folder as it was: a test run after a real build
