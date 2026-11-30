@@ -106,6 +106,13 @@ function inspectManifest(manifest: Record<string, unknown>, files: Map<string, s
   if (panel?.default_path !== "sidepanel.html" || !files.has("sidepanel.html") || !files.has("extension-privacy.html")) {
     messages.push("Expected the manifest's side panel and the packaged privacy page.");
   }
+  // The Chrome Web Store needs a 128 px icon, and every icon the manifest names must be in the zip.
+  const icons = manifest.icons as Record<string, unknown> | undefined;
+  const actionIcons = (manifest.action as { default_icon?: Record<string, unknown> } | undefined)?.default_icon;
+  if (typeof icons?.["128"] !== "string") messages.push("Expected a 128 px icon in the manifest.");
+  for (const path of [...Object.values(icons ?? {}), ...Object.values(actionIcons ?? {})]) {
+    if (typeof path !== "string" || !files.has(path)) messages.push(`Missing icon: ${String(path)}.`);
+  }
   return manifest.version;
 }
 

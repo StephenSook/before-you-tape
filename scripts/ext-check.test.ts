@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
@@ -23,6 +23,8 @@ function fixture(changes: Record<string, unknown> = {}): string {
   writeFileSync(join(dir, "sidepanel.html"), '<script type="module" src="./sidepanel.js"></script>');
   writeFileSync(join(dir, "sidepanel.js"), 'chrome.storage.local.get([]); document.title = "Take it out";');
   writeFileSync(join(dir, "extension-privacy.html"), "<h1>Privacy</h1>");
+  mkdirSync(join(dir, "icons"));
+  for (const size of [16, 32, 48, 128]) writeFileSync(join(dir, `icons/icon-${size}.png`), "png");
   return dir;
 }
 
@@ -46,6 +48,17 @@ it("fails on an unused permission", () => {
 
 it("fails when the manifest carries a key", () => {
   expect(checkPackage(fixture({ key: "abc" }), limits).messages.join(" ")).toMatch(/manifest.*key/i);
+});
+
+it("fails when an icon the manifest names is missing, or there is no 128 px icon", () => {
+  const dir = fixture();
+  rmSync(join(dir, "icons/icon-48.png"));
+  expect(checkPackage(dir, limits).messages.join(" ")).toContain("Missing icon: icons/icon-48.png.");
+  const noIcons: Record<string, unknown> = { ...sourceManifest };
+  delete noIcons.icons;
+  const bare = fixture();
+  writeFileSync(join(bare, "manifest.json"), JSON.stringify(noIcons));
+  expect(checkPackage(bare, limits).messages.join(" ")).toContain("Expected a 128 px icon in the manifest.");
 });
 
 it("fails on an empty or tiny package", () => {

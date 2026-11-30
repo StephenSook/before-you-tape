@@ -79,3 +79,7 @@
 ### Follow-up - Cloud checks stay on after a reopen (2026-11-21 05:35:38 EST)
 
 - The side panel opens the cloud check again when it reopens with cloud checks already allowed (the stored choice it opened with), once, and says "Cloud checks are on in this panel." when the bridge is ready; it still sends nothing until Read in the cloud is pressed, and a stored Not now stays off. Source: review of #121. Verified: new panel tests (a stored Allow opens it and says on; a stored Not now stays off; an Allow in the panel opens it only once) failed first and pass; ext:build, ext:check and the full suite pass.
+
+### Store icons (2026-11-29 23:51:13 EST)
+
+- The package now carries 16, 32, 48 and 128 px icons, resized from the web app's own `public/icons/icon-512.png`, and the manifest names them for the toolbar and the Chrome Web Store. The package check now fails when the manifest has no 128 px icon or names an icon the zip lacks. Source: Chrome Web Store upload prep. Verified: the new check test failed with the old checker (1 failed) and passes with the new one; ext:build and ext:check pass (11 files, 377,848 bytes).
