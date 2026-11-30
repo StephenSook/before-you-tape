@@ -14,6 +14,10 @@
 
 - The package check now reads each icon named under a size key and fails unless it is a PNG of that size, so a text file or a 48 px image named as the 128 px icon no longer passes. It accepts a single-path toolbar icon, which Chrome allows, instead of reading the path letter by letter. New tests name a path in only one icon list each, so dropping either list from the check fails a test. Source: second-model review of this change. Verified: the two new tests failed with the previous checker and pass; ext:build and ext:check pass.
 
+### Bridge opens to the store item (2026-11-30 00:21:11 EST)
+
+- The Chrome Web Store assigned the item ID `afklchepbfmniiejifmecmokekbmmccd` at the first upload of 0.1.0. The hosting policy for `/ext-bridge.html` now names `chrome-extension://afklchepbfmniiejifmecmokekbmmccd` as its only allowed parent instead of `'none'`, and the bridge's message handler reads the same header, so it answers that origin and no other. The README sentence about the closed bridge and the S-EXT-2 status now say this. Source: Chrome Web Store upload. Verified: the updated build test failed against the old policy and passes; it also checks the handler's parsed parent list. The cloud path itself is NOT RUN: it needs the extension installed from the store.
+
 ## 0.0.1
 
 ### Task 1 - Lane setup (2026-11-18 16:05:21 EST)

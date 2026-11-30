@@ -1,6 +1,6 @@
 # S-EXT-2 | Hosted cloud bridge
 
-Status: NOT RUN. The hosting policy starts closed. The message handler uses the exact extension origins in the policy for /ext-bridge.html. The released extension ID and deployed bridge are needed for the Chrome spike.
+Status: NOT RUN. The hosting policy for /ext-bridge.html now names one parent, the Chrome Web Store item `chrome-extension://afklchepbfmniiejifmecmokekbmmccd` (assigned at its first upload on 2026-11-30), and the message handler answers that origin only. The spike needs the extension installed from the store, which waits on the store's review.
 
 1. Configure the policy with the real extension origin. Build the host with the web app's Firebase configuration. Use a fresh stock Chrome profile and the extension with that ID.
 2. Before Allow, check the panel's network log for zero bridge or model requests. After Allow, look for the bridge page on the hosting domain. Check that it receives no product details until Read in the cloud.
