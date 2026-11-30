@@ -9,7 +9,7 @@ export const draftVersion = "0.0.1";
 // Measured 2026-11-18: the typed draft contains 7 files and 292,471 bytes.
 export const packageLimits = { minFiles: 7, maxBytes: 384 * 1024 };
 
-const permissions = ["activeTab", "sidePanel", "storage"];
+const permissions = ["sidePanel", "storage"];
 const forbiddenManifestKeys = [
   "host_permissions", "optional_host_permissions", "optional_permissions", "content_scripts", "key",
   "externally_connectable", "content_security_policy", "web_accessible_resources",
@@ -72,7 +72,7 @@ export function checkPackage(dir: string, { minFiles, maxBytes }: typeof package
     checkIcons(manifest as Record<string, unknown>, dir, new Set(files), messages);
     const code = files.filter((file) => file.endsWith(".js")).map((file) => contents.get(file)).join("\n");
     const worker = contents.get("background.js") ?? "";
-    if (!/\.action\s*\.\s*onClicked\b/.test(worker)) messages.push("The worker does not use activeTab through action.onClicked.");
+    if (!/\.action\s*\.\s*onClicked\b/.test(worker)) messages.push("The worker does not open the panel from action.onClicked.");
     if (!/\.sidePanel\s*\.\s*open\b/.test(worker)) messages.push("The worker does not use sidePanel.");
     if (!/\bstorage\b/.test(code)) messages.push("The bundle does not use storage.");
 
@@ -94,7 +94,7 @@ function inspectManifest(manifest: Record<string, unknown>, files: Map<string, s
   const actualPermissions: unknown = manifest.permissions;
   if (!Array.isArray(actualPermissions) || actualPermissions.length !== permissions.length
     || !permissions.every((permission) => actualPermissions.includes(permission))) {
-    messages.push("Manifest permissions must be exactly activeTab, sidePanel and storage.");
+    messages.push("Manifest permissions must be exactly sidePanel and storage.");
   }
   for (const key of forbiddenManifestKeys) {
     if (Object.hasOwn(manifest, key)) messages.push(`Forbidden manifest key: ${key}.`);
