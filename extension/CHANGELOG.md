@@ -1,5 +1,11 @@
 # Extension changelog
 
+## 0.1.0
+
+### Store version (2026-11-29 23:52:57 EST)
+
+- The manifest moves from the 0.0.1 typed draft to 0.1.0, the first version for the Chrome Web Store. A store version must carry both on-device controls (`only_on_device` and `LanguageModel`) besides the verdict, and the package check now applies that rule to the real build. The check test's fixture carries all three controls, and the store-version test removes the two on-device ones to see it fail. Source: Chrome Web Store upload prep. Verified: ext:build and ext:check pass on the real build; the full suite passes.
+
 ## 0.0.1
 
 ### Task 1 - Lane setup (2026-11-18 16:05:21 EST)

@@ -21,7 +21,9 @@ function fixture(changes: Record<string, unknown> = {}): string {
   writeFileSync(join(dir, "manifest.json"), JSON.stringify({ ...sourceManifest, ...changes }));
   writeFileSync(join(dir, "background.js"), "chrome.action.onClicked.addListener(() => chrome.sidePanel.open({}));");
   writeFileSync(join(dir, "sidepanel.html"), '<script type="module" src="./sidepanel.js"></script>');
-  writeFileSync(join(dir, "sidepanel.js"), 'chrome.storage.local.get([]); document.title = "Take it out";');
+  // The store version's three positive controls: the verdict and the two on-device ones.
+  writeFileSync(join(dir, "sidepanel.js"),
+    'chrome.storage.local.get([]); document.title = "Take it out"; const mode = "only_on_device"; globalThis.LanguageModel;');
   writeFileSync(join(dir, "extension-privacy.html"), "<h1>Privacy</h1>");
   mkdirSync(join(dir, "icons"));
   for (const size of [16, 32, 48, 128]) writeFileSync(join(dir, `icons/icon-${size}.png`), "png");
@@ -73,6 +75,8 @@ it("fails when a positive control string is missing", () => {
 
 it("requires both on-device controls for a store version", () => {
   const dir = fixture({ version: "0.1.0" });
+  expect(checkPackage(dir, limits).ok).toBe(true);
+  writeFileSync(join(dir, "sidepanel.js"), 'chrome.storage.local.get([]); document.title = "Take it out";');
   const messages = checkPackage(dir, limits).messages.join(" ");
   expect(messages).toContain("only_on_device");
   expect(messages).toContain("LanguageModel");
