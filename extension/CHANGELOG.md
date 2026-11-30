@@ -5,6 +5,7 @@
 ### Store resubmission (2026-11-30 01:02:54 EST)
 
 - Version 0.1.1 is the package resubmitted to the Chrome Web Store after the 0.1.0 rejection, with sidePanel and storage as its only permissions. Source: Chrome Web Store rejection notice. Verified: ext:build and ext:check pass; the full suite passes.
+- Fix-forward (2026-11-30 01:04:22 EST): the store-version check test had pinned the version 0.1.0, so the bump to 0.1.1 failed it. It now uses the source manifest's version and asserts that version is not the 0.0.1 draft. Verified: the full suite passes (1,343 tests).
 
 ## 0.1.0
 

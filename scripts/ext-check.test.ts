@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 import sourceManifest from "../extension/manifest.json";
-import { checkPackage, packageLimits } from "./ext-check";
+import { checkPackage, draftVersion, packageLimits } from "./ext-check";
 
 const dirs: string[] = [];
 const limits = { minFiles: 5, maxBytes: 8_000 };
@@ -104,7 +104,9 @@ it("fails when a positive control string is missing", () => {
 });
 
 it("requires both on-device controls for a store version", () => {
-  const dir = fixture({ version: "0.1.0" });
+  // The source manifest carries the current store version, which must match the changelog's newest version.
+  expect(sourceManifest.version).not.toBe(draftVersion);
+  const dir = fixture();
   expect(checkPackage(dir, limits).ok).toBe(true);
   writeFileSync(join(dir, "sidepanel.js"), 'chrome.storage.local.get([]); document.title = "Take it out";');
   const messages = checkPackage(dir, limits).messages.join(" ");
